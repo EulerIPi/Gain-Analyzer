@@ -1,0 +1,98 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "797d2fea-31c9-4e2c-8036-5d965554a2b8")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 30.48 34.29)
+		(size 72.39 53.34)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "3d03541a-42af-4e77-b481-4d6de433d27b")
+		(property "Sheetname" "PCM1808"
+			(at 30.48 33.5784 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "PCM1808.kicad_sch"
+			(at 30.48 88.2146 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Módulos"
+				(path "/797d2fea-31c9-4e2c-8036-5d965554a2b8"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 157.48 34.29)
+		(size 68.58 52.07)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "977a0778-3a8b-4fd3-8915-23def64829be")
+		(property "Sheetname" "PCM5102A"
+			(at 157.48 33.5784 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "PCM5102A.kicad_sch"
+			(at 157.48 86.9446 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Módulos"
+				(path "/797d2fea-31c9-4e2c-8036-5d965554a2b8"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
