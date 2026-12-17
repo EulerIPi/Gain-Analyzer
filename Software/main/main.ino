@@ -68,18 +68,26 @@ void dataPrint(char* txt, size_t txtSize, float freq, float magL, float phaseL, 
 }
 
 #ifdef CALIB_MATH
-  void mathCalibPrint(const float f[FFT_SIZE/2], const float magL[FFT_SIZE/2], const float magR[FFT_SIZE/2]){
+  void MathCalibPrint(const float f[FFT_SIZE/2], const float magL[FFT_SIZE/2], const float magR[FFT_SIZE/2]){
     static unsigned int counter = 0;
-    static PCM_Mode ant = Calib;
-    if(ant != ble.mode){
-      counter++;
-      ant = ble.mode;
-      Serial.printf("%s%d = [", (counter % 2)? "E":"C", counter/2);
+    static bool cal = true, est = true;
+
+    if((ble.mode == Calib) && cal || (ble.mode == Gain_Estereo) && est){
+      if(ble.mode == Calib)        cal = false;
+      if(ble.mode == Gain_Estereo) est = false;      
+      Serial.printf("%s%d = [", (ble.mode == Gain_Estereo)? "E":"C", counter);
         for(unsigned int i =0; i< FFT_SIZE/2 && i <= ana.limitter; i++){
           if (f[i] < 0.0f) continue;
           Serial.printf("%f %f %f;\n", f[i], magL[i], magR[i]);
         }
       Serial.println("]");
+      if(!(cal || est)){
+        counter++;
+        cal = true;
+        est = true;
+      }
+    }else{
+      Serial.println("%mode_error");
     }
   }
 #endif
@@ -103,9 +111,6 @@ void loop() {
     }
     ble.liga = false;
 
-    #ifdef CALIB_MATH
-      mathCalibPrint(gain.L.freq, gain.L.mag, gain.R.mag);
-    #endif
-    
+    mathCalibPrint(gain.L.freq, gain.L.mag, gain.R.mag);
   }
 }

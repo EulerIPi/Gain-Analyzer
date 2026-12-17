@@ -4,20 +4,20 @@
 NimBLEServer* BLE_IO::pServer = nullptr;
 
 void BLE_IO::ServerCallbacks::onMTUChange(uint16_t MTU, NimBLEConnInfo& connInfo) {
-  debugF_BLE("MTU updated: %u for connection ID: %u\n", MTU, connInfo.getConnHandle());
-  debugF_BLE("MTU efetivo: %u\n", MTU);
+  debugF("MTU updated: %u for connection ID: %u\n", MTU, connInfo.getConnHandle());
+  debugF("MTU efetivo: %u\n", MTU);
 }
 
 void BLE_IO::CharacteristicCallbacks::onRead(NimBLECharacteristic* pCharacteristic, NimBLEConnInfo& connInfo)  {
-  debugF_BLE("%s : onRead(), value: %s\n", pCharacteristic->getUUID().toString().c_str(), pCharacteristic->getValue().c_str());
+  debugF("%s : onRead(), value: %s\n", pCharacteristic->getUUID().toString().c_str(), pCharacteristic->getValue().c_str());
 }
 
 void BLE_IO::CharacteristicCallbacks::onWrite(NimBLECharacteristic* pCharacteristic, NimBLEConnInfo& connInfo)  {
-  debugF_BLE("%s : onWrite(), value: %s\n", pCharacteristic->getUUID().toString().c_str(), pCharacteristic->getValue().c_str());
+  debugF("%s : onWrite(), value: %s\n", pCharacteristic->getUUID().toString().c_str(), pCharacteristic->getValue().c_str());
 }
 
 void BLE_IO::CharacteristicCallbacks::onStatus(NimBLECharacteristic* pCharacteristic, int code)  {
-  debugF_BLE("Notification/Indication return code: %d, %s\n", code, NimBLEUtils::returnCodeToString(code));
+  debugF("Notification/Indication return code: %d, %s\n", code, NimBLEUtils::returnCodeToString(code));
   parent->status = code;
 }
 
@@ -41,19 +41,19 @@ void BLE_IO::CharacteristicCallbacks::onSubscribe(NimBLECharacteristic* pCharact
   }
   str += std::string(pCharacteristic->getUUID());
 
-  debugF_BLE("%s\n", str.c_str());
+  debugF("%s\n", str.c_str());
 }
 
 //Callbacks que interessam:
 
 void BLE_IO::ServerCallbacks::onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) {
-  debugF_BLE("Client connected:\n%s", connInfo.toString().c_str());
+  debugF("Client connected:\n%s", connInfo.toString().c_str());
   pServer->updateConnParams(connInfo.getConnHandle(), 24, 48, 0, 180);
   parent->connection = true;
 }
 
 void BLE_IO::ServerCallbacks::onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) {
-  debugF_BLE("Client disconnected - start advertising\n");
+  debugF("Client disconnected - start advertising\n");
   NimBLEDevice::startAdvertising();
   parent->connection = false;
 }
@@ -61,13 +61,13 @@ void BLE_IO::ServerCallbacks::onDisconnect(NimBLEServer* pServer, NimBLEConnInfo
 void BLE_IO::RxCallbacks::onWrite(NimBLECharacteristic* pCharacteristic, NimBLEConnInfo& connInfo)  {
   parent->rxValue = pCharacteristic->getValue();
   if (parent->rxValue.length() > 0) {
-    debugF_BLE("Recebido: %s", parent->rxValue.c_str());
+    debugF("Recebido: %s", parent->rxValue.c_str());
     parent->rxFlag = true;
   }
 }
 
 void BLE_IO::begin(const char* name) {
-  debugLn_BLE("Starting BLE UART Server");
+  debugLn("Starting BLE UART Server");
 
   NimBLEDevice::init(name);// Inicializa BLE
   NimBLEDevice::setSecurityAuth(false, false, false);// Desativa senha
@@ -90,7 +90,7 @@ void BLE_IO::begin(const char* name) {
   pAdvertising->setName(name);
   pAdvertising->addServiceUUID(pUartService->getUUID());
   pAdvertising->start();
-  debugLn_BLE("BLE UART Ready");
+  debugLn("BLE UART Ready");
 }
 
 bool BLE_IO::write(const char* msg) {

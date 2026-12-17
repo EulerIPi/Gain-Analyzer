@@ -22,31 +22,29 @@ void Analisis::begin(){//Função vazia
 //    Y    : magnitude C em db
 //  Retorna:
 //    Z    : magnitude E estimada em db
-// -----------------------------------------------------------------------------
-
 
 double Analisis::polyCalibGain(Chanel n, double f_hz, double gc){
-  // ------- avaliação (Horner em v dentro de cada potência de u) -------
-  const double u = (std::log10(f_hz) - polyCalibGainCoeficients.u0[n]) / polyCalibGainCoeficients.us[n];
-  const double v = (gc - polyCalibGainCoeficients.v0[n]) / polyCalibGainCoeficients.vs[n];
+  #ifdef CALIB_MATH
+    return gc;
+  #else
+    const double u = (std::log10(f_hz) - polyCalibGainCoeficients.u0[n]) / polyCalibGainCoeficients.us[n];
+    const double v = (gc - polyCalibGainCoeficients.v0[n]) / polyCalibGainCoeficients.vs[n];
 
-  double z = 0.0;
-  double u_pow = 1.0;
-  for (int i = 0; i <= polyCalibGainCoeficients.DEG; ++i) {
-    double inner = polyCalibGainCoeficients.C[n][i][polyCalibGainCoeficients.DEG];
-    for (int j = polyCalibGainCoeficients.DEG - 1; j >= 0; --j)
-      inner = inner * v + polyCalibGainCoeficients.C[n][i][j];
-    z += u_pow * inner;
-    u_pow *= u;
-  }
-  return z;
+    double z = 0.0;
+    double u_pow = 1.0;
+    for (int i = 0; i <= polyCalibGainCoeficients.DEG; ++i) {
+      double inner = polyCalibGainCoeficients.C[n][i][polyCalibGainCoeficients.DEG];
+      for (int j = polyCalibGainCoeficients.DEG - 1; j >= 0; --j) inner = inner * v + polyCalibGainCoeficients.C[n][i][j];
+      z += u_pow * inner;
+      u_pow *= u;
+    }
+    return z;
+  #endif
 }
 
 static inline float quotientDb(float out, float in) {
   float lin;
-  if(in < 1e-6f){//Se é 0 ou quase 0
-    return (out > 1e-6f)? INFINITY : NAN;// 1/0 -> infinito || 0/0 -> NAN
-  }
+  if(in < 1e-6f) return (out > 1e-6f)? INFINITY : NAN;// 1/0 -> infinito || 0/0 -> NAN
   lin = out/in;
   return (lin > 1e-6f)? 20.0f * log10f(lin) : -INFINITY; //Ganho linear 0 é -infinito em db
 }
@@ -119,19 +117,31 @@ void Analisis::calcGain(const float in[2][FFT_SIZE], PCM_Mode mode){
       fftAnalisis(in[0], inSignal);//Aplica FFT
       fftAnalisis(pcm.outCalc, refSignal);
       for(unsigned int i = pcm.ki; i< FFT_SIZE/2 && i< pcm.kf; i+=FFT_DIV){
-        gainCalculated.L.mag[i]   = quotientDb(inSignal.mag[i], refSignal.mag[i]) - gainIntern.L.mag[i];
-        gainCalculated.L.phase[i] = inSignal.phase[i] - refSignal.phase[i] - gainIntern.L.phase[i];
-        gainCalculated.L.freq[i]  = refSignal.freq[i];
+        #ifdef CALIB_MATH
+          gainCalculated.L.mag[i]   = quotientDb(inSignal.mag[i], refSignal.mag[i]);
+          gainCalculated.L.phase[i] = inSignal.phase[i] - refSignal.phase[i];
+          gainCalculated.L.rms      = quotientDb(inSignal.rms, refSignal.rms);
+        #else
+          gainCalculated.L.mag[i]   = quotientDb(inSignal.mag[i], refSignal.mag[i]) - gainIntern.L.mag[i];
+          gainCalculated.L.phase[i] = inSignal.phase[i] - refSignal.phase[i]        - gainIntern.L.phase[i];
+          gainCalculated.L.rms      = quotientDb(inSignal.rms, refSignal.rms)       - gainIntern.L.rms;
+        #endif
+        gainCalculated.L.freq[i]    = refSignal.freq[i];
       }
-      gainCalculated.L.rms        = quotientDb(inSignal.rms, refSignal.rms) - gainIntern.L.rms;
 
       fftAnalisis(in[1], inSignal);//Aplica FFT
       for(unsigned int i = pcm.ki; i< FFT_SIZE/2 && i< pcm.kf; i+=FFT_DIV){
-        gainCalculated.R.mag[i]   = quotientDb(inSignal.mag[i], refSignal.mag[i]) - gainIntern.R.mag[i];
-        gainCalculated.R.phase[i] = inSignal.phase[i] - refSignal.phase[i] - gainIntern.R.phase[i];
-        gainCalculated.R.freq[i]  = refSignal.freq[i];
+        #ifdef CALIB_MATH
+          gainCalculated.R.mag[i]   = quotientDb(inSignal.mag[i], refSignal.mag[i]);
+          gainCalculated.R.phase[i] = inSignal.phase[i] - refSignal.phase[i];
+          gainCalculated.R.rms      = quotientDb(inSignal.rms, refSignal.rms);
+        #else
+          gainCalculated.R.mag[i]   = quotientDb(inSignal.mag[i], refSignal.mag[i]) - gainIntern.R.mag[i];
+          gainCalculated.R.phase[i] = inSignal.phase[i] - refSignal.phase[i]        - gainIntern.R.phase[i];
+          gainCalculated.R.rms      = quotientDb(inSignal.rms, refSignal.rms)       - gainIntern.R.rms;
+        #endif
+        gainCalculated.R.freq[i]    = refSignal.freq[i];
       }
-      gainCalculated.R.rms        = quotientDb(inSignal.rms, refSignal.rms) - gainIntern.R.rms;
 
     break;
     case Calib:

@@ -7,16 +7,6 @@
 
 //#define DEBUG_BLE_ON// Descomente para usar o debug serial do BLE
 
-#ifdef DEBUG_BLE_ON
-    #define debugF_BLE(...)     Serial.printf(__VA_ARGS__)
-    #define debug_BLE(...)      Serial.print(__VA_ARGS__)
-    #define debugLn_BLE(...)    Serial.println(__VA_ARGS__)
-  #else
-    #define debugF_BLE(...)
-    #define debug_BLE(...)
-    #define debugLn_BLE(...)
-#endif
-
 class BLE_IO{
   private:
     class ServerCallbacks : public NimBLEServerCallbacks {

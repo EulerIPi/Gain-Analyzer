@@ -8,6 +8,23 @@
   #define TIME_TX       1.0f  //Tempo de TX em segundos
   #define FFT_TRIGGER   1.0f  //Multiplicador que define o nível de 0 da fft (Baseado na resolução do PCM1808)
 
+  //Pinos
+  #define A_PIN 4
+  #define B_PIN 3
+
+  #define BCLK_PIN 6
+  #define LCR_PIN 21
+  #define DOUT_PIN 7
+  #define DIN_PIN 1
+  #define MCLK_PIN 0
+  
+  #define MUTE_PIN 10
+  #define FLT_PIN 20
+
+  #define DEBUG_ON//Ativa o debug serial, para desativar comente essa linha
+  //#define CALIB_MATH//Ativa o modo calibração polinomial, para desativar comente essa linha
+
+  //Modelo polinomial do ganho interno.
   constexpr struct{
     static constexpr int DEG = 4;
 
@@ -30,25 +47,18 @@
     double u0[2] = {3.8701, 3.8701}, us[2] = {0.4229, 0.4229}, v0[2] = {-55.6622, -55.9000}, vs[2] = {15.2069, 15.2016};
   }polyCalibGainCoeficients;
   
-  //Pinos
-  #define A_PIN 4
-  #define B_PIN 3
-
-  #define BCLK_PIN 6
-  #define LCR_PIN 21
-  #define DOUT_PIN 7
-  #define DIN_PIN 1
-  #define MCLK_PIN 0
-  
-  #define MUTE_PIN 10
-  #define FLT_PIN 20
-
-  #define DEBUG_ON//Ativa o debug serial, para desativar comente essa linha
-  //#define CALIB_MATH
 
   template<typename T> struct Signal { T L; T R; };//Para sinal stereo
 
-  #ifndef CALIB_MATH
+  
+  #ifdef CALIB_MATH
+    #define debugBegin(...) Serial.begin(__VA_ARGS__)
+    #define mathCalibPrint(...) MathCalibPrint(__VA_ARGS__)
+    #define debugF(...)
+    #define debug(...)
+    #define debugLn(...)
+  #else
+    #define mathCalibPrint(...)
     #ifdef DEBUG_ON
       #define debugBegin(...) Serial.begin(__VA_ARGS__)
       #define debugF(...)     Serial.printf(__VA_ARGS__)
@@ -60,8 +70,5 @@
       #define debug(...)
       #define debugLn(...)
     #endif
-  #else
-    #define debugBegin(...) Serial.begin(__VA_ARGS__)
   #endif
-
 #endif
